@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Manu &amp; María · Cuenta atrás</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Montserrat:wght@300;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg1: #fdf2f4;
+    --bg2: #f6e3d6;
+    --ink: #4a2c35;
+    --accent: #b5485d;
+    --gold: #c9a227;
+    --card: rgba(255,255,255,.65);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: 'Montserrat', sans-serif;
+    color: var(--ink);
+    background: linear-gradient(135deg, var(--bg1), var(--bg2));
+    display: flex; align-items: center; justify-content: center;
+    min-height: 100vh; padding: 16px; overflow-x: hidden; text-align: center;
+  }
+  main { max-width: 860px; width: 100%; position: relative; z-index: 2; }
+  .kicker { letter-spacing: .3em; text-transform: uppercase; font-size: .85rem; color: var(--accent); font-weight: 500; }
+  h1 {
+    font-family: 'Great Vibes', cursive; font-weight: 400;
+    font-size: clamp(3rem, 12vw, 7rem); line-height: 1.1; margin: .2em 0 .1em;
+    color: var(--accent);
+  }
+  h1 .amp { color: var(--gold); }
+  .sub { font-weight: 300; font-size: clamp(1rem, 3vw, 1.3rem); margin-bottom: 2rem; }
+  .countdown { display: flex; gap: clamp(8px, 2vw, 20px); justify-content: center; flex-wrap: wrap; }
+  .unit {
+    background: var(--card); backdrop-filter: blur(6px);
+    border: 1px solid rgba(181,72,93,.2); border-radius: 18px;
+    padding: 18px 10px; min-width: clamp(70px, 20vw, 140px);
+    box-shadow: 0 10px 30px rgba(181,72,93,.12);
+  }
+  .num { font-size: clamp(2rem, 8vw, 4rem); font-weight: 700; font-variant-numeric: tabular-nums; }
+  .label { font-size: .75rem; letter-spacing: .2em; text-transform: uppercase; opacity: .7; }
+  .hearts { margin-top: 2rem; font-size: 1.5rem; animation: beat 1.2s infinite; display: inline-block; }
+  @keyframes beat { 0%,100% { transform: scale(1); } 50% { transform: scale(1.2); } }
+
+  #done { display: none; }
+  #done h1 { font-size: clamp(3.5rem, 14vw, 8rem); }
+  .joke {
+    font-size: clamp(1.1rem, 3.5vw, 1.6rem); font-weight: 500; margin-top: 1rem;
+    background: var(--card); border-radius: 18px; padding: 24px; line-height: 1.5;
+    box-shadow: 0 10px 30px rgba(181,72,93,.12);
+  }
+  .again { margin-top: 1.2rem; background: var(--accent); color: #fff; border: 0; border-radius: 999px;
+    padding: 12px 24px; font: inherit; font-weight: 500; cursor: pointer; }
+  .again:hover { filter: brightness(1.1); }
+
+  .petal { position: fixed; top: -40px; z-index: 1; pointer-events: none; animation: fall linear forwards; }
+  @keyframes fall { to { transform: translateY(110vh) rotate(720deg); opacity: .8; } }
+</style>
+</head>
+<body>
+<main>
+  <section id="waiting">
+    <p class="kicker">Cuenta atrás</p>
+    <p class="sub">del Anunciado de Boda de</p>
+    <h1>Manu <span class="amp">&amp;</span> María</h1>
+    <p class="sub">Hoy a las 19:00 h</p>
+    <div class="countdown">
+      <div class="unit"><div class="num" id="h">00</div><div class="label">Horas</div></div>
+      <div class="unit"><div class="num" id="m">00</div><div class="label">Minutos</div></div>
+      <div class="unit"><div class="num" id="s">00</div><div class="label">Segundos</div></div>
+    </div>
+    <div class="hearts">💍 ❤️ 💍</div>
+  </section>
+
+  <section id="done">
+    <p class="kicker">Manu &amp; María</p>
+    <h1>¡Felicidades!</h1>
+    <p class="joke" id="joke"></p>
+    <button class="again" id="another">Otra frase 😂</button>
+  </section>
+</main>
+
+<script>
+  // 19:00 hora de España (26/11/2026, CET = UTC+1)
+  const TARGET = new Date('2026-11-26T19:00:00+01:00').getTime();
+
+  const JOKES = [
+    "Manu, a partir de hoy tienes derecho a opinar… y María a ignorarlo. 😂",
+    "El amor es ciego, pero el matrimonio le devuelve la vista. ¡Enhorabuena! 👀",
+    "María, felicidades por adoptar a un adulto. Manu, felicidades por conseguir a alguien que te aguante. 🐶",
+    "Casarse es como un restaurante: pides lo que quieres y luego miras lo que tiene el otro en el plato. 🍽️",
+    "Manu, recuerda las dos palabras mágicas del matrimonio: «Sí, cariño». 🫡",
+    "Felicidades: a partir de ahora el mando de la tele tiene dueña oficial. 📺",
+    "El secreto de un matrimonio feliz: que María tenga razón… y que Manu lo sepa. 🧠",
+  ];
+  let jokeIdx = Math.floor(Math.random() * JOKES.length);
+  const showJoke = () => { document.getElementById('joke').textContent = JOKES[jokeIdx]; };
+  document.getElementById('another').addEventListener('click', () => {
+    jokeIdx = (jokeIdx + 1) % JOKES.length; showJoke(); confetti(40);
+  });
+
+  const pad = n => String(n).padStart(2, '0');
+  let finished = false;
+
+  function tick() {
+    const diff = TARGET - Date.now();
+    if (diff <= 0) { if (!finished) finish(); return; }
+    const t = Math.floor(diff / 1000);
+    document.getElementById('h').textContent = pad(Math.floor(t / 3600));
+    document.getElementById('m').textContent = pad(Math.floor(t % 3600 / 60));
+    document.getElementById('s').textContent = pad(t % 60);
+  }
+
+  function finish() {
+    finished = true;
+    document.getElementById('waiting').style.display = 'none';
+    document.getElementById('done').style.display = 'block';
+    showJoke();
+    confetti(120);
+    setInterval(() => confetti(15), 1500);
+  }
+
+  function confetti(n) {
+    const items = ['🌸','💖','🎉','💍','✨','🥂','🎊'];
+    for (let i = 0; i < n; i++) {
+      const el = document.createElement('span');
+      el.className = 'petal';
+      el.textContent = items[Math.floor(Math.random() * items.length)];
+      el.style.left = Math.random() * 100 + 'vw';
+      el.style.fontSize = (14 + Math.random() * 22) + 'px';
+      el.style.animationDuration = (3 + Math.random() * 4) + 's';
+      el.style.animationDelay = (Math.random() * 1.5) + 's';
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 9000);
+    }
+  }
+
+  tick();
+  setInterval(tick, 1000);
+</script>
+</body>
+</html>
